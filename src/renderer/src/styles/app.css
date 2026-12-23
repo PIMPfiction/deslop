@@ -1,0 +1,759 @@
+/* ---------- Window layout ---------- */
+
+.app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.menu-check {
+  display: inline-flex;
+  width: var(--icon-sm);
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  flex: none;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-w);
+  margin: var(--inset) 0 var(--inset) var(--inset);
+  border-radius: var(--radius-xl);
+}
+
+.app.overlay .sidebar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-shadow: var(--shadow-lg);
+}
+
+.sidebar-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: var(--scrim);
+}
+
+/* Its centre line and left edge are the toolbar's, so the buttons stay put when the sidebar opens and closes. */
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: calc(var(--titlebar-h) - 2 * (var(--inset) + var(--hairline)));
+  padding-left: calc(var(--titlebar-start) - var(--inset) - var(--hairline));
+}
+
+.titlebar-buttons {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.chat-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+}
+
+.chat-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-list section + section {
+  margin-top: var(--space-3);
+}
+
+.list-label {
+  padding: var(--space-1) var(--space-2);
+  font: var(--type-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--text-3);
+}
+
+.chat-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-md);
+  transition: background var(--dur-fast);
+}
+
+.chat-item:hover {
+  background: var(--fill-subtle);
+}
+
+.chat-item.active {
+  background: var(--fill);
+}
+
+.chat-open {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  height: var(--control-md);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  text-align: left;
+}
+
+.chat-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-mode {
+  flex: none;
+  font: var(--type-caption);
+  color: var(--text-3);
+}
+
+/* Only queued jobs, none running: a still clock where a running chat has the spinner. */
+.chat-queued {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-3);
+}
+
+.chat-delete {
+  position: absolute;
+  right: var(--space-1);
+  opacity: 0;
+}
+
+.chat-item:hover .chat-open,
+.chat-item:has(.chat-delete:focus-visible) .chat-open {
+  padding-right: calc(var(--control-sm) + var(--space-1));
+}
+
+.chat-item:hover .chat-delete,
+.chat-delete:focus-visible {
+  opacity: 1;
+}
+
+.chat-rename {
+  width: 100%;
+  height: var(--control-md);
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--focus);
+  border-radius: var(--radius-md);
+  background: var(--glass-strong);
+  user-select: text;
+}
+
+.sidebar-foot {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.engine {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--control-sm);
+  margin-right: auto;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  font: var(--type-footnote);
+}
+
+.engine-status {
+  min-width: 0;
+}
+
+.engine .anchor {
+  display: flex;
+}
+
+.engine-state {
+  display: flex;
+  align-items: center;
+  gap: var(--dot-sm);
+  min-width: 0;
+  height: var(--control-sm);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+
+/* One line high: a backend name that does not fit beside the state wraps out of sight (the tooltip has it). */
+.engine-text {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-1);
+  height: 1lh;
+  overflow: hidden;
+}
+
+/* Followed by the unload button, whose own margin closes the pill. */
+.engine:has(.engine-unload) .engine-state {
+  padding-right: var(--space-1);
+}
+
+.engine-label {
+  font-weight: var(--weight-medium);
+}
+
+.engine-backend {
+  color: var(--text-3);
+}
+
+.engine-dot {
+  flex: none;
+  width: var(--dot-sm);
+  height: var(--dot-sm);
+  border-radius: var(--radius-pill);
+  background: var(--text-3);
+}
+
+.e-ready .engine-dot {
+  background: var(--accent);
+}
+
+.e-loading .engine-dot,
+.e-busy .engine-dot {
+  background: var(--mixed);
+  animation: pulse var(--dur-loop) ease-in-out infinite;
+}
+
+.e-error .engine-dot {
+  background: var(--danger);
+}
+
+.e-error .engine-label {
+  color: var(--danger);
+}
+
+.engine-unload {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--control-sm) - 2 * var(--space-half));
+  height: calc(var(--control-sm) - 2 * var(--space-half));
+  margin: 0 var(--space-half);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--text-2);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.engine-unload:hover,
+button.engine-state:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.engine-unload:active,
+button.engine-state:active {
+  background: var(--fill-active);
+}
+
+.engine-error {
+  width: calc(var(--sidebar-w) - 2 * (var(--space-2) + var(--hairline)));
+  padding: var(--space-3);
+  font: var(--type-footnote);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.update-badge {
+  flex: none;
+  height: var(--control-sm);
+  padding: 0 calc(var(--space-2) + var(--space-half));
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent-fill);
+  color: var(--accent-text);
+  font: var(--type-footnote);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------- Main column ---------- */
+
+.main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.toolbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  height: var(--titlebar-h);
+  padding: 0 calc(var(--caption-buttons) + var(--space-3)) 0 var(--space-3);
+}
+
+.app:not(.with-sidebar) .toolbar,
+.app.overlay .toolbar {
+  padding-left: var(--titlebar-start);
+}
+
+.toolbar-title {
+  position: absolute;
+  left: 50%;
+  max-width: 40%;
+  overflow: hidden;
+  transform: translateX(-50%);
+  font: var(--type-footnote);
+  font-weight: var(--weight-semibold);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.column {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--titlebar-h) 0 calc(var(--dock-h, 0px) + var(--space-6));
+  /* Faded out where the composer starts: its glass does not reliably blur text behind it on 2x screens. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--titlebar-h),
+    #000 calc(var(--titlebar-h) + var(--space-4)),
+    #000 calc(100% - var(--dock-h, 0px) - var(--space-2)),
+    transparent calc(100% - var(--dock-h, 0px) + var(--space-4))
+  );
+}
+
+.thread-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+}
+
+.dock {
+  position: absolute;
+  inset: auto 0 0;
+  padding-bottom: var(--space-4);
+  pointer-events: none;
+}
+
+.dock .column > * {
+  pointer-events: auto;
+}
+
+/* Empty chat: the line, presets and composer sit together just above centre. */
+.main.empty {
+  justify-content: center;
+  padding-bottom: var(--space-12);
+}
+
+.main.empty .dock {
+  position: static;
+  padding-bottom: 0;
+}
+
+.presets {
+  display: flex;
+  margin: 0 var(--gutter) var(--space-4);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.preset-pill {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  color: var(--text-2);
+  font: var(--type-footnote);
+  font-weight: var(--weight-medium);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.preset-pill:hover {
+  color: var(--text);
+  background: var(--glass-strong);
+}
+
+.preset-pill[aria-checked="true"] {
+  border-color: transparent;
+  background: var(--accent-fill);
+  color: var(--accent-text);
+}
+
+/* On the dithered ground the glass is thinner and blurs less, and the pieces rise into place. */
+.main.empty .composer,
+.main.empty .preset-pill {
+  background: var(--glass-ground);
+  backdrop-filter: blur(var(--space-2)) saturate(1.3);
+  animation: rise var(--dur-slow) var(--ease) backwards;
+}
+
+.main.empty .preset-pill {
+  color: var(--text);
+}
+
+.main.empty .preset-pill:hover {
+  background: var(--glass-strong);
+}
+
+.main.empty .preset-pill[aria-checked="true"] {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+/* Bare icons and the MCP text would get lost in the pattern: plates of glass. The strip's words are orange and blue
+   themselves, so its plate is the dense one. */
+.main.empty .toolbar .icon-btn,
+.main.empty .mcp-strip {
+  background: var(--glass-ground);
+  backdrop-filter: blur(var(--space-2)) saturate(1.3);
+  color: var(--text);
+}
+
+.main.empty .toolbar .icon-btn:hover,
+.main.empty .mcp-strip {
+  background: var(--glass-strong);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}
+
+/* ---------- Composer ---------- */
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-lg);
+  transition: border-color var(--dur-fast), box-shadow var(--dur);
+}
+
+.composer:has(.composer-input:focus) {
+  border-color: color-mix(in srgb, var(--action) 55%, transparent);
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--action) 14%, transparent), var(--shadow-lg);
+}
+
+.composer-input {
+  field-sizing: content;
+  min-height: var(--control-lg);
+  max-height: var(--composer-max-h);
+  padding: var(--space-2) var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  font: var(--type-reading);
+  resize: none;
+  user-select: text;
+  caret-color: var(--action);
+}
+
+.composer-input::placeholder {
+  color: var(--text-3);
+}
+
+.composer-input:focus-visible {
+  outline: none;
+}
+
+.composer-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.preset {
+  gap: var(--space-1);
+  color: var(--text-2);
+}
+
+/* Third-party marks (Icon.tsx BrandMark), in the owners' colours: the Blossom black, or white in dark. */
+.brand-mark {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex: none;
+  fill: #000;
+}
+
+[data-theme="dark"] .brand-mark {
+  fill: #fff;
+}
+
+.preset .brand-mark {
+  margin-inline-end: var(--space-1);
+}
+
+/* A plate in the popover's colour keeps each mark on its own background when the row turns accent blue. */
+.menu .brand-mark {
+  padding: var(--space-half);
+  border-radius: var(--radius-xs);
+  background: var(--popover-bg);
+  width: calc(var(--icon-md) + var(--space-1));
+  height: calc(var(--icon-md) + var(--space-1));
+}
+
+/* The marks widen the rows: let the menu grow past its narrow trigger instead of wrapping "· Not installed". */
+.menu:has(.brand-mark) {
+  width: max-content;
+}
+
+.menu button:disabled .brand-mark path {
+  opacity: 0.45;
+}
+
+.model-label {
+  padding: 0 var(--space-2);
+  font: var(--type-footnote);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.model-btn {
+  min-width: 0;
+  padding: 0 var(--space-2);
+  color: var(--text-2);
+}
+
+.model-btn-label {
+  max-width: var(--chip-name-w);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-md);
+  height: var(--control-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--text-on-accent);
+  /* A key on a darker rim: it sinks onto the rim when pressed. */
+  box-shadow: 0 var(--space-half) 0 var(--action-rim);
+  transition: background var(--dur-fast), transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.send:hover {
+  background: var(--action-hover);
+}
+
+.send:active {
+  transform: translateY(var(--space-half));
+  box-shadow: none;
+}
+
+.send:disabled {
+  background: var(--fill);
+  color: var(--text-3);
+  box-shadow: none;
+}
+
+.send.stop {
+  box-shadow: none;
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* While a job runs: "Runs after the current job", in the spacer before the send button. */
+.queue-hint {
+  min-width: 0;
+  overflow: hidden;
+  font: var(--type-footnote);
+  color: var(--text-3);
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  height: var(--control-md);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border: var(--hairline) solid var(--separator);
+  border-radius: var(--radius-md);
+  background: var(--fill-subtle);
+  color: var(--text-2);
+}
+
+.chip-name {
+  max-width: var(--chip-name-w);
+  overflow: hidden;
+  color: var(--text);
+  font: var(--type-footnote);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-meta {
+  font: var(--type-caption);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.chip.error .chip-meta {
+  color: var(--danger);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-lg);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--fill-subtle);
+  font: var(--type-footnote);
+  font-weight: var(--weight-medium);
+}
+
+.notice-text {
+  flex: 1;
+}
+
+.notice-bar {
+  width: var(--notice-bar-w);
+}
+
+/* The options popover hangs off the composer's top edge, clear of the attachment chips. */
+.composer-bar .anchor:has(.options) {
+  position: static;
+}
+
+.options {
+  width: var(--popover-w);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-2);
+}
+
+.form .row {
+  min-height: var(--control-lg);
+}
+
+.form .row-label {
+  white-space: nowrap;
+}
+
+.form .select {
+  max-width: var(--field-w);
+}
+
+/* ---------- Shared rows ---------- */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-lg);
+}
+
+.row-label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Drop target ---------- */
+
+.drop {
+  position: fixed;
+  inset: var(--space-4);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  border: var(--border-strong) dashed var(--accent);
+  border-radius: var(--radius-2xl);
+  font: var(--type-title3);
+  pointer-events: none;
+}
+
+.startup-error {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  color: var(--text-2);
+}
+
+/* Low Power Mode tip (macOS): a quiet notice after the last message, never over it. */
+.lp-hint-region {
+  display: contents;
+}
+
+.lp-hint {
+  align-items: flex-start;
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
+  font-weight: var(--weight-regular);
+  color: var(--text-2);
+}
+
+.lp-hint .notice-text {
+  padding-top: var(--space-1);
+}

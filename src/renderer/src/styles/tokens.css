@@ -1,0 +1,278 @@
+/* Design tokens. Component CSS uses only these. */
+
+:root {
+  /* Spacing, 4px base */
+  --space-half: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Type (Apple HIG, macOS) */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --type-caption: 400 11px/14px var(--font-sans);
+  --type-footnote: 400 12px/16px var(--font-sans);
+  --type-body: 400 13px/18px var(--font-sans);
+  --type-reading: 400 14px/22px var(--font-sans);
+  --type-title3: 600 15px/20px var(--font-sans);
+  --type-title2: 600 17px/22px var(--font-sans);
+  --type-title1: 600 22px/28px var(--font-sans);
+  --type-large: 600 28px/34px var(--font-sans);
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --tracking-tight: -0.01em;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 26px;
+  --radius-pill: 999px;
+
+  /* Controls & icons */
+  --control-sm: 28px;
+  --control-md: 32px;
+  --control-lg: 36px;
+  --icon-sm: 14px;
+  --icon-md: 16px;
+  --icon-lg: 20px;
+  --icon-stroke: 1.6;
+  --hairline: 1px;
+  --bar-h: 4px;
+  --dot: 8px;
+  --dot-sm: 6px;
+  --caret: 2px;
+
+  /* Layout */
+  --titlebar-h: 52px;
+  /* Where the title bar's buttons start, sidebar open or closed: the left edge of the sidebar's rows. */
+  --titlebar-start: calc(var(--inset) + var(--hairline) + var(--space-2));
+  /* Windows' caption buttons (right). */
+  --caption-buttons: 0px;
+  --sidebar-w: 248px;
+  --content-max: 760px;
+  --gutter: var(--space-6);
+  --inset: var(--space-2);
+  --sheet-w: 680px;
+  --setup-w: 720px;
+  --intro-w: 560px;
+  --stage-h: 264px;
+  --popover-w: 400px;
+  --menu-w: 160px;
+  --composer-max-h: 240px;
+  --text-clamp: 360px;
+  --field-w: 220px;
+  --stats-w: 128px;
+  --sheet-top: 72px;
+  --label-w: 96px;
+  --chip-name-w: 200px;
+  --tip-w: 200px;
+  --notice-bar-w: 80px;
+  --chart-h: 120px;
+  --chart-tip-w: 160px;
+  --border-strong: 2px;
+
+  /* Glass */
+  --blur: 28px;
+  --blur-strong: 40px;
+  --saturate: 180%;
+
+  /* Motion */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 220ms;
+  --dur-slow: 420ms;
+  --dur-spin: 800ms;
+  --dur-loop: 1200ms;
+  --dur-drift: 60s;
+
+  /* Light theme colours */
+  color-scheme: light;
+  --bg: #eceef3;
+  --field-a: rgba(130, 180, 255, 0.45);
+  --field-b: rgba(120, 215, 170, 0.34);
+  --field-c: rgba(255, 190, 140, 0.3);
+
+  /* The dithered ground: 0 is the darkest cell, then three steps each of blue, green and orange. */
+  --dither-0: #5f93cf;
+  --dither-1: #8fb8e6;
+  --dither-2: #c0daf6;
+  --dither-3: #eef6fd;
+  --dither-4: #7fc4a6;
+  --dither-5: #b8e6cd;
+  --dither-6: #effbf4;
+  --dither-7: #f0a066;
+  --dither-8: #fbcba0;
+  --dither-9: #fff1e2;
+  --dither-wash: 45%;
+  /* Glass on that ground: thinner, so the picture shows through. */
+  --glass-ground: rgba(255, 255, 255, 0.6);
+
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-strong: rgba(250, 250, 252, 0.86);
+  --glass-solid: #f6f6f8;
+  /* Popovers sit inside other glass, whose backdrop they cannot blur: near-opaque. */
+  --popover-bg: #fafafc;
+  --glass-border: rgba(0, 0, 0, 0.07);
+  --rim-top: rgba(255, 255, 255, 0.95);
+  --rim-bottom: rgba(255, 255, 255, 0.25);
+  --scrim: rgba(20, 24, 36, 0.18);
+
+  --shadow-sm: 0 1px 2px rgba(15, 20, 40, 0.06), 0 1px 6px rgba(15, 20, 40, 0.04);
+  --shadow-md: 0 8px 24px rgba(15, 20, 40, 0.08), 0 2px 6px rgba(15, 20, 40, 0.05);
+  --shadow-lg: 0 28px 72px rgba(15, 20, 40, 0.18), 0 6px 18px rgba(15, 20, 40, 0.08);
+
+  --text: #1d1d1f;
+  --text-2: #4c4c52;
+  --text-3: #66666c;
+  --text-on-accent: #ffffff;
+  --separator: rgba(0, 0, 0, 0.08);
+  --fill: rgba(118, 118, 128, 0.12);
+  --fill-hover: rgba(118, 118, 128, 0.18);
+  --fill-active: rgba(118, 118, 128, 0.26);
+  --fill-subtle: rgba(118, 118, 128, 0.07);
+  --thumb: #ffffff;
+
+  --accent: #0064d2;
+  --accent-hover: #0058ba;
+  --accent-fill: rgba(0, 100, 210, 0.12);
+  --focus: rgba(0, 110, 230, 0.55);
+  --danger: #c4281c;
+  /* Accent-coloured text (links, emphasised figures). */
+  --accent-text: #0064d2;
+  /* The one action (send) and the field it belongs to. */
+  --action: #dd5409;
+  --action-hover: #c94a05;
+  --action-rim: #9c3903;
+
+  /* Verdict / origin (orange-blue, colour-blind safe) */
+  --human: #0064d2;
+  --mixed: #9a5b00;
+  --ai: #c2410c;
+  --humanized: #e0a030;
+
+  /* Heatmap, by AI likelihood */
+  --heat-0: rgba(0, 100, 210, 0.11);
+  --heat-2: rgba(255, 166, 0, 0.2);
+  --heat-3: rgba(255, 128, 0, 0.3);
+  --heat-4: rgba(235, 88, 0, 0.42);
+  --heat-live: rgba(0, 100, 210, 0.14);
+
+  --series-ecoslop: #0064d2;
+  --series-ecohuman: #6cb4f5;
+  --series-claude: #d9692b;
+  --series-codex: #8a6ad0;
+
+  --ins: rgba(0, 100, 210, 0.16);
+  --ins-text: #00489a;
+  --del: rgba(194, 65, 12, 0.12);
+  --del-text: #9a3412;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121318;
+  --field-a: rgba(50, 100, 210, 0.32);
+  --field-b: rgba(30, 140, 105, 0.24);
+  --field-c: rgba(190, 95, 45, 0.18);
+
+  --dither-0: #070f1b;
+  --dither-1: #0e2847;
+  --dither-2: #1a539c;
+  --dither-3: #58a4ff;
+  --dither-4: #0e3630;
+  --dither-5: #1d8266;
+  --dither-6: #8fe6b8;
+  --dither-7: #4f2610;
+  --dither-8: #c65a1b;
+  --dither-9: #ffb56e;
+  --dither-wash: 36%;
+  --glass-ground: rgba(18, 24, 34, 0.56);
+
+  --glass: rgba(40, 40, 46, 0.52);
+  --glass-strong: rgba(36, 36, 42, 0.86);
+  --glass-solid: #24242a;
+  --popover-bg: #28282e;
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --rim-top: rgba(255, 255, 255, 0.22);
+  --rim-bottom: rgba(255, 255, 255, 0.04);
+  --scrim: rgba(0, 0, 0, 0.4);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 6px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.3);
+
+  --text: #f2f2f5;
+  --text-2: #b4b4ba;
+  --text-3: #98989f;
+  --text-on-accent: #ffffff;
+  --separator: rgba(255, 255, 255, 0.09);
+  --fill: rgba(118, 118, 128, 0.24);
+  --fill-hover: rgba(118, 118, 128, 0.32);
+  --fill-active: rgba(118, 118, 128, 0.42);
+  --fill-subtle: rgba(118, 118, 128, 0.14);
+  --thumb: #e8e8ec;
+
+  --accent: #1f6fe0;
+  --accent-hover: #2b7cf0;
+  --accent-fill: rgba(64, 150, 255, 0.18);
+  --focus: rgba(80, 160, 255, 0.7);
+  --danger: #ff6b5e;
+  --accent-text: #5aa9ff;
+  --action: #e8641b;
+  --action-hover: #f47429;
+  --action-rim: #97390a;
+
+  --human: #5aa9ff;
+  --mixed: #f5b94a;
+  --ai: #ff8a4c;
+  --humanized: #c9973d;
+
+  --heat-0: rgba(90, 169, 255, 0.16);
+  --heat-2: rgba(255, 170, 40, 0.16);
+  --heat-3: rgba(255, 140, 40, 0.27);
+  --heat-4: rgba(255, 110, 40, 0.4);
+  --heat-live: rgba(90, 169, 255, 0.2);
+
+  --series-ecoslop: #4f9dff;
+  --series-ecohuman: #9fd0ff;
+  --series-claude: #ff9a5c;
+  --series-codex: #b39cf2;
+
+  --ins: rgba(90, 169, 255, 0.22);
+  --ins-text: #a8d0ff;
+  --del: rgba(255, 138, 76, 0.18);
+  --del-text: #ffb48a;
+}
+
+/* The traffic lights, placed at 20,20 by window.ts, are 14px: they end at 80px and are centred 27px down, so the title bar is too. */
+[data-platform="darwin"] {
+  --titlebar-h: 54px;
+  --titlebar-start: 90px;
+}
+
+/* Windows: keep its caption buttons clear, and step body sizes up 1px to match Segoe UI's metrics. */
+[data-platform="win32"] {
+  --caption-buttons: 140px;
+  --type-caption: 400 12px/15px var(--font-sans);
+  --type-footnote: 400 13px/17px var(--font-sans);
+  --type-body: 400 14px/19px var(--font-sans);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--glass-solid);
+    --glass-strong: var(--glass-solid);
+    --blur: 0px;
+    --blur-strong: 0px;
+  }
+}

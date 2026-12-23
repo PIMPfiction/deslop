@@ -1,0 +1,259 @@
+/* ---------- Words flowing in ---------- */
+
+/* Its two lines are taller than the row it sits in, so they are drawn past it and the row keeps its height. */
+.stream {
+  position: relative;
+  /* Takes only space that is free: it never squeezes the text beside it. */
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 240px;
+  height: var(--icon-md);
+}
+
+.stream > * {
+  position: absolute;
+  inset: calc((var(--icon-md) - var(--control-sm)) / 2) 0;
+}
+
+/* Where the words arrive. */
+.stream-slot {
+  right: auto;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--text-3);
+}
+
+.stream.in .stream-slot {
+  background: var(--human);
+  box-shadow: 0 0 var(--space-3) var(--space-half) color-mix(in srgb, var(--human) 55%, transparent);
+  animation: stream-pulse calc(0.75 * var(--dur-loop)) ease-in-out infinite alternate;
+}
+
+/* The same words twice, in the colours of the verdicts: AI at the far end, human near the slot. They cross-fade halfway. */
+.stream-raw,
+.stream-clean {
+  overflow: hidden;
+}
+
+.stream-raw {
+  color: var(--ai);
+  mask-image: linear-gradient(to right, transparent 40%, #000 62%, #000 76%, transparent);
+}
+
+.stream-clean {
+  color: var(--human);
+  mask-image: linear-gradient(to right, transparent var(--space-half), #000 var(--space-5), #000 40%, transparent 62%);
+}
+
+/* A line of words is a mask on a plain layer, repeated. Only the layer's transform moves, so the compositor does the
+   work, and the words are no part of the page's text. */
+.stream-raw::before,
+.stream-raw::after,
+.stream-clean::before,
+.stream-clean::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--tile)) 0 0;
+  background: currentColor;
+  mask: var(--words) 0 0 / var(--tile) 100%;
+}
+
+.stream-raw::before,
+.stream-clean::before {
+  --tile: 301px;
+  --words: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='301' height='28'%3E%3Ctext font-family='ui-monospace,SF Mono,Cascadia Mono,Menlo,Consolas,monospace' font-size='11.5' font-weight='500' x='0 7 14 21 28 35 42 49 56 63 70 77 84 91 98 105 112 119 126 133 140 147 154 161 168 175 182 189 196 203 210 217 224 231 238 245 252 259 266 273 280 287 294' y='11 11.8 10.8 10.3 11.4 11.6 10.4 10.5 11.7 11.3 10.2 10.9 11.8 10.9 10.2 11.3 11.7 10.5 10.4 11.6 11.4 10.3 10.8 11.8 11 10.2 11.2 11.8 10.6 10.3 11.5 11.5 10.3 10.7 11.8 11.2 10.2 11.1 11.8 10.7 10.3 11.4 11.6'%3Ea quiet draft, of words; in as it was then %3C/text%3E%3C/svg%3E");
+  --pace: 8.5s;
+}
+
+.stream-raw::after,
+.stream-clean::after {
+  --tile: 294px;
+  --words: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='294' height='28'%3E%3Ctext font-family='ui-monospace,SF Mono,Cascadia Mono,Menlo,Consolas,monospace' font-size='11.5' font-weight='500' x='0 7 14 21 28 35 42 49 56 63 70 77 84 91 98 105 112 119 126 133 140 147 154 161 168 175 182 189 196 203 210 217 224 231 238 245 252 259 266 273 280 287' y='25.7 24.6 24.4 25.6 25.5 24.3 24.7 25.8 25.1 24.2 25.1 25.8 24.7 24.3 25.5 25.6 24.4 24.6 25.7 25.2 24.2 25 25.8 24.8 24.3 25.4 25.6 24.4 24.5 25.7 25.3 24.2 24.9 25.8 24.9 24.2 25.3 25.7 24.5 24.4 25.6 25.4'%3Eso we say less, and mean more: here it is %3C/text%3E%3C/svg%3E");
+  --pace: 12s;
+  opacity: 0.6;
+}
+
+.stream.in > *::before,
+.stream.in > *::after {
+  animation: stream-in var(--pace) linear infinite;
+}
+
+@keyframes stream-in {
+  to {
+    transform: translateX(calc(-1 * var(--tile)));
+  }
+}
+
+/* Waiting: the words stand still and breathe. */
+.stream.held .stream-raw,
+.stream.held .stream-clean {
+  animation: stream-pulse calc(1.5 * var(--dur-loop)) ease-in-out infinite alternate;
+}
+
+@keyframes stream-pulse {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* On a result: in the free end of the label row, up to the card's edge. */
+.progress-label .stream,
+.status-line .stream {
+  margin-inline-start: auto;
+}
+
+.progress-label .stream {
+  margin-inline-end: calc(-1 * var(--space-6));
+}
+
+.status-line .stream + .queued-remove {
+  margin-inline-start: var(--space-2);
+}
+
+/* ---------- MCP strip ---------- */
+
+/* In the toolbar's free end. The title is centred and at most 40% wide, so 30% is always free. */
+.mcp {
+  display: flex;
+  justify-content: flex-end;
+  max-width: calc(30% - var(--space-4));
+  margin-left: auto;
+}
+
+.mcp + .spacer {
+  flex: none;
+}
+
+.app:not(.with-sidebar) .mcp,
+.app.overlay .mcp {
+  max-width: calc(30% - var(--space-8) - var(--space-4));
+  margin-right: var(--space-1);
+}
+
+/* No title to stay clear of. */
+.main.empty .mcp {
+  max-width: 60%;
+}
+
+/* Windows' caption buttons take that end: use the other one. */
+[data-platform="win32"] .mcp {
+  margin: 0 0 0 var(--space-2);
+}
+
+[data-platform="win32"] .mcp + .spacer {
+  flex: 1;
+}
+
+.mcp .anchor {
+  min-width: 0;
+}
+
+.mcp-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--control-lg);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font: var(--type-footnote);
+  white-space: nowrap;
+  animation: fade var(--dur-slow) var(--ease);
+}
+
+.mcp-strip:hover,
+.mcp-strip[aria-expanded="true"] {
+  background: var(--fill-subtle);
+}
+
+.mcp-strip .stream {
+  flex: 0 1 auto;
+  width: 200px;
+  min-width: var(--space-12);
+}
+
+/* Next to the window's edge the words come in from outside. */
+:root:not([data-platform="win32"]) .app.with-sidebar:not(.overlay) .mcp-strip .stream {
+  margin-right: calc(-1 * (var(--space-2) + var(--space-3)));
+}
+
+/* The tool over its stage, like the two lines of words beside it. */
+.mcp-text {
+  min-width: 0;
+  font: var(--type-caption);
+  text-align: left;
+}
+
+.mcp-text > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mcp-text.other {
+  font: var(--type-footnote);
+  white-space: normal;
+}
+
+/* The stream gives up its length first. */
+.mcp-strip.live .mcp-text {
+  flex: none;
+  max-width: calc(100% - 72px);
+}
+
+.mcp b {
+  font-weight: var(--weight-medium);
+}
+
+.mcp-more {
+  color: var(--text-3);
+}
+
+.popover.mcp-calls {
+  inset: calc(100% + var(--space-1)) 0 auto auto;
+  width: 320px;
+}
+
+[data-platform="win32"] .popover.mcp-calls {
+  inset: calc(100% + var(--space-1)) auto auto 0;
+}
+
+.mcp-calls ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mcp-call {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  font: var(--type-footnote);
+}
+
+.mcp-call > :nth-child(even) {
+  color: var(--text-3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mcp-calls .mcp-note {
+  padding: var(--space-1) var(--space-2);
+  font: var(--type-footnote);
+  color: var(--text-2);
+}
+
+/* Still, with the words drawn: the text beside them says that something runs. */
+@media (prefers-reduced-motion: reduce) {
+  .stream > *,
+  .stream > *::before,
+  .stream > *::after {
+    animation: none !important;
+  }
+}

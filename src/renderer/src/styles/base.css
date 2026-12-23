@@ -1,0 +1,611 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font: var(--type-body);
+  color: var(--text);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+p,
+blockquote {
+  margin: 0;
+  font: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent-fill);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--border-strong) solid var(--focus);
+  outline-offset: var(--space-half);
+}
+
+::-webkit-scrollbar {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--fill-hover);
+  border: var(--space-1) solid transparent;
+  border-radius: var(--radius-pill);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- Backdrop: a calm colour field for the glass to refract ---------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.backdrop::before,
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 45% at 18% 22%, var(--field-a), transparent 70%),
+    radial-gradient(38% 40% at 82% 78%, var(--field-b), transparent 70%);
+  animation: drift var(--dur-drift) var(--ease) infinite alternate;
+}
+
+.backdrop::after {
+  background: radial-gradient(36% 40% at 75% 18%, var(--field-c), transparent 70%);
+  animation-duration: calc(var(--dur-drift) * 1.3);
+  animation-direction: alternate-reverse;
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(6%, 4%, 0) rotate(8deg);
+  }
+}
+
+/* ---------- Dithered ground: behind setup and an empty chat (DitherGround.tsx) ---------- */
+
+/* The canvas is drawn at one pixel per cell and scaled up unsmoothed. */
+.dither-ground {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--dither-0);
+}
+
+.dither-ground canvas {
+  display: block;
+  image-rendering: pixelated;
+  animation: dither-in var(--dur-slow) ease-out;
+}
+
+@keyframes dither-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A wash of the page colour keeps what sits in the middle readable. */
+.dither-ground::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 55% at 50% 48%, color-mix(in srgb, var(--bg) var(--dither-wash), transparent), transparent);
+}
+
+/* ---------- Glass material ---------- */
+
+.glass {
+  position: relative;
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  border: var(--hairline) solid var(--glass-border);
+  box-shadow: var(--shadow-md);
+}
+
+.glass-strong {
+  background: var(--glass-strong);
+  backdrop-filter: blur(var(--blur-strong)) saturate(var(--saturate));
+  box-shadow: var(--shadow-lg);
+}
+
+/* Specular rim: a gradient hairline, bright at the top edge. */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--hairline);
+  background: linear-gradient(180deg, var(--rim-top), var(--rim-bottom) 30%, transparent 60%, var(--rim-bottom));
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ---------- Window chrome ---------- */
+
+.drag {
+  -webkit-app-region: drag;
+}
+
+.drag button,
+.drag input,
+.drag select,
+.drag a {
+  -webkit-app-region: no-drag;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-md);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition: background var(--dur-fast), opacity var(--dur-fast);
+}
+
+.btn:hover {
+  background: var(--fill-hover);
+}
+
+.btn:active {
+  background: var(--fill-active);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.btn.sm {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  font: var(--type-footnote);
+  font-weight: var(--weight-medium);
+}
+
+.btn.lg {
+  height: var(--control-lg);
+  padding: 0 var(--space-4);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.btn.primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn.plain {
+  background: transparent;
+}
+
+.btn.plain:hover {
+  background: var(--fill);
+}
+
+.btn.danger-solid {
+  background: var(--danger);
+  color: var(--text-on-accent);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-md);
+  height: var(--control-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.icon-btn:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.icon-btn:active {
+  background: var(--fill-hover);
+}
+
+.icon-btn.sm {
+  width: var(--control-sm);
+  height: var(--control-sm);
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon.sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.icon.lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+/* ---------- Segmented control ---------- */
+
+.segmented {
+  display: inline-flex;
+  flex: none;
+  padding: var(--space-half);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+
+.segmented button {
+  height: calc(var(--control-sm) - 2 * var(--space-half));
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  font: var(--type-footnote);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button[aria-checked="true"] {
+  background: var(--thumb);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .segmented button[aria-checked="true"] {
+  background: var(--fill-active);
+}
+
+/* ---------- Switch ---------- */
+
+.switch {
+  position: relative;
+  flex: none;
+  width: calc(var(--control-sm) * 1.5);
+  height: calc(var(--control-sm) - 2 * var(--space-half));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill-active);
+  transition: background var(--dur) var(--ease);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: var(--space-half);
+  left: var(--space-half);
+  width: calc(var(--control-sm) - var(--space-2));
+  height: calc(var(--control-sm) - var(--space-2));
+  border-radius: var(--radius-pill);
+  background: var(--text-on-accent);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur) var(--ease);
+}
+
+.switch[aria-checked="true"] {
+  background: var(--accent);
+}
+
+.switch[aria-checked="true"]::after {
+  transform: translateX(calc(var(--control-sm) * 0.5 + var(--space-1)));
+}
+
+.switch:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- Fields ---------- */
+
+.field,
+.select {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--separator);
+  border-radius: var(--radius-sm);
+  background: var(--fill-subtle);
+  font: var(--type-footnote);
+  user-select: text;
+}
+
+.field:focus-visible,
+.select:focus-visible {
+  outline-offset: 0;
+}
+
+.select {
+  appearance: none;
+  padding-right: var(--space-6);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - var(--space-3)) 55%, calc(100% - var(--space-2)) 55%;
+  background-size: var(--space-1) var(--space-1);
+  background-repeat: no-repeat;
+  font-weight: var(--weight-medium);
+}
+
+.select:disabled {
+  opacity: 0.5;
+}
+
+/* ---------- Stepper ---------- */
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-half);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: calc(var(--control-sm) - 2 * var(--space-half));
+  height: calc(var(--control-sm) - 2 * var(--space-half));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+}
+
+.stepper button:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+}
+
+.stepper output {
+  min-width: var(--space-4);
+  text-align: center;
+  font: var(--type-footnote);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------- Bars ---------- */
+
+.bar {
+  position: relative;
+  height: var(--bar-h);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.bar.indeterminate > span {
+  width: 30%;
+  animation: slide var(--dur-loop) var(--ease) infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+.spinner {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex: none;
+  border: var(--border-strong) solid var(--fill-active);
+  border-top-color: var(--text-2);
+  border-radius: 50%;
+  animation: spin var(--dur-spin) linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Popover / menu ---------- */
+
+.popover {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  background: var(--popover-bg);
+  z-index: 30;
+  border-radius: var(--radius-lg);
+  padding: var(--space-2);
+  animation: pop var(--dur) var(--ease);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1)) scale(0.98);
+  }
+}
+
+.menu {
+  min-width: var(--menu-w);
+  padding: var(--space-1);
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+}
+
+.menu button:hover,
+.menu button:focus-visible {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  outline: none;
+}
+
+/* ---------- Misc ---------- */
+
+.faint {
+  color: var(--text-3);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.error-text {
+  color: var(--danger);
+}
+
+.fade-in {
+  animation: fade var(--dur-slow) var(--ease);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .backdrop::before,
+  .backdrop::after {
+    animation: none !important;
+  }
+  /* A full, faint bar reads as "busy" without motion; a stopped 30% slice would read as progress. */
+  .bar.indeterminate > span {
+    width: 100%;
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    backdrop-filter: none;
+  }
+  .backdrop::before,
+  .backdrop::after {
+    display: none;
+  }
+}
+
+/* Native window material (macOS vibrancy, Windows Mica) in real Electron: let it show through,
+   keeping only a light tint of the colour field. Off for the browser mock, Linux and reduced transparency. */
+@media not (prefers-reduced-transparency: reduce) {
+  [data-material="native"] body,
+  [data-material="native"] .backdrop {
+    background: transparent;
+  }
+  [data-material="native"] .backdrop::before,
+  [data-material="native"] .backdrop::after {
+    opacity: 0.35;
+  }
+}

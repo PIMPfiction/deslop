@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules
+out
+dist
+.cache
+*.log
+*.tsbuildinfo
+
+# System and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+
+# Local development: agent settings and notes, screenshots, launch video, history backups
+/.claude/
+/CLAUDE.md
+/CLAUDE.local.md
+/AGENTS.md
+/.mcp.json
+.shots/
+/launch/
+*.bundle

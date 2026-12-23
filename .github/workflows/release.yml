@@ -1,0 +1,168 @@
+# Builds installers for a version tag and uploads them to a draft GitHub Release, which the owner publishes by hand.
+# electron-updater reads latest-mac.yml / latest.yml / latest-linux.yml from the published release.
+# Before enabling: consider pinning each action to a full commit SHA (with the version as a comment).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build, e.g. v0.2.0
+        required: true
+  # Inactive for now. To build every pushed version tag automatically, uncomment the lines below.
+  # push:
+  #   tags: ['v*.*.*']
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  # One job creates the draft so the parallel builds upload into it instead of racing to create several.
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - name: Check the tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match package.json version $version"
+            exit 1
+          fi
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2> /dev/null || echo none)
+          case "$draft" in
+            none) gh release create "$TAG" --draft --verify-tag --title "Deslop ${TAG#v}" --notes "" ;;
+            false) echo "::error::Release $TAG is already published; bump the version instead of rebuilding it"; exit 1 ;;
+          esac
+
+  build:
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Both macOS architectures in one invocation so they share a single latest-mac.yml.
+          - os: macos-latest
+            args: --mac --arm64 --x64
+            files: |
+              dist/*.dmg
+              dist/*.zip
+          # Separate x64 and arm64 installers (nsis.buildUniversalInstaller: false), listed in one latest.yml.
+          - os: windows-latest
+            args: --win --x64 --arm64
+            files: |
+              dist/*.exe
+          - os: ubuntu-latest
+            args: --linux --x64
+            files: |
+              dist/*.AppImage
+              dist/*.deb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      ELECTRON_CACHE: ${{ github.workspace }}/.cache/electron
+      ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: electron-${{ runner.os }}-
+      # No install scripts are needed: electron-builder downloads the Electron build for each target itself.
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+
+      # Signing is optional and per OS, so one platform's certificate can never sign another's build (an unsigned
+      # Windows build must stay unsigned: a publisher name in app-update.yml would make it reject later updates).
+      # Without a macOS certificate the app is ad-hoc signed without the hardened runtime; it cannot self-update and
+      # links to the release page instead.
+      - name: Package and upload to the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_LINK: ${{ runner.os == 'macOS' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.CSC_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
+          WIN_CSC_LINK: ${{ runner.os == 'Windows' && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ runner.os == 'Windows' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+        run: |
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID WIN_CSC_LINK WIN_CSC_KEY_PASSWORD; do
+            [ -n "${!name}" ] || unset "$name"
+          done
+          extra=()
+          if [ -z "${CSC_LINK:-}${WIN_CSC_LINK:-}" ]; then export CSC_IDENTITY_AUTO_DISCOVERY=false; fi
+          if [ "$RUNNER_OS" = macOS ] && [ -z "${CSC_LINK:-}" ]; then extra+=(-c.mac.identity=- -c.mac.hardenedRuntime=false); fi
+          npx electron-builder ${{ matrix.args }} --publish always "${extra[@]}"
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ matrix.files }}
+
+      - name: Checksums
+        shell: bash
+        env:
+          FILES: ${{ matrix.files }}
+        run: |
+          shopt -s nullglob
+          files=()
+          while read -r pattern; do [ -n "$pattern" ] && files+=($pattern); done <<< "$FILES"
+          node -e "const {createHash}=require('crypto'),{readFileSync}=require('fs'),{basename}=require('path');for(const f of process.argv.slice(1))console.log(createHash('sha256').update(readFileSync(f)).digest('hex')+'  '+basename(f))" "${files[@]}" > "sha256-${RUNNER_OS}.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sha256-${{ runner.os }}
+          path: sha256-${{ runner.os }}.txt
+          retention-days: 1
+
+  # Adds SHA256SUMS and generated release notes. The release stays a draft until the owner publishes it.
+  finalize:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sha256-*
+          merge-multiple: true
+          path: sums
+      - name: Upload SHA256SUMS and notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sort -k2 sums/*.txt > SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS --clobber
+          gh api "repos/$GH_REPO/releases/generate-notes" -f tag_name="$TAG" --jq .body > notes.md
+          gh release edit "$TAG" --notes-file notes.md
